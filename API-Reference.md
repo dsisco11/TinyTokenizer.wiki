@@ -65,23 +65,16 @@ public enum TokenType
 
 ## NodeKind Enum
 
-```csharp
-public enum NodeKind
-{
-    Ident,
-    Whitespace,
-    Symbol,
-    Operator,
-    Numeric,
-    String,
-    TaggedIdent,
-    Comment,
-    BraceBlock,
-    BracketBlock,
-    ParenBlock,
-    Error
-}
-```
+Node classification with range-based categories:
+
+| Range       | Category   | Examples                                 |
+| ----------- | ---------- | ---------------------------------------- |
+| 0-99        | Leaf       | `Ident`, `Numeric`, `String`, `Operator` |
+| 100-499     | Container  | `BraceBlock`, `ParenBlock`, `TokenList`  |
+| 500-1999    | Keyword    | Schema-defined (`if`, `while`, `int`)    |
+| 2000-65535  | Semantic   | Schema-defined syntax patterns           |
+
+Use `kind.IsLeaf()`, `kind.IsContainer()`, `kind.IsKeyword()`, `kind.IsSemantic()` to check ranges.
 
 ## NumericType Enum
 
@@ -154,6 +147,27 @@ Pre-defined operator sets:
 ```csharp
 var options = TokenizerOptions.Default
     .WithOperators(CommonOperators.JavaScript);
+```
+
+## CommonKeywords
+
+Pre-defined keyword category presets:
+
+| Category      | Keywords                                              |
+| ------------- | ----------------------------------------------------- |
+| `CTypes`      | `int`, `float`, `double`, `void`, `char`, `bool`, etc.|
+| `ControlFlow` | `if`, `else`, `while`, `for`, `return`, `break`, etc. |
+| `Modifiers`   | `public`, `private`, `static`, `const`, `readonly`    |
+| `Values`      | `true`, `false`, `null`, `this`, `base`               |
+
+```csharp
+var schema = Schema.Create()
+    .DefineKeywords(CommonKeywords.CTypes)
+    .DefineKeywordCategory("SqlKeywords", caseSensitive: false, "SELECT", "FROM", "WHERE")
+    .Build();
+
+// Query keyword info
+var info = schema.GetKeywordInfo(leaf.Kind);  // Returns KeywordInfo { Category, Keyword, Kind }
 ```
 
 ## CommentStyle

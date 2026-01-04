@@ -10,7 +10,8 @@ A high-performance syntax tree library for .NET 8+ with fluent queries, pattern 
 | **Query API**        | CSS-like selectors with combinators, lookahead, and repetition     |
 | **SyntaxEditor**     | Batch mutations with atomic commit and full undo/redo support      |
 | **Syntax Nodes**     | Pattern-based AST matching (function calls, property access, etc.) |
-| **Schema System**    | Unified configuration for tokenization + syntax node definitions   |
+| **Keyword System**   | Schema-defined keywords with categorization and efficient lookup   |
+| **Schema System**    | Unified configuration for tokenization + keywords + syntax defs    |
 | **TreeWalker**       | DOM-style filtered tree traversal                                  |
 | **High Performance** | Zero-allocation parsing with SIMD-optimized `SearchValues<char>`   |
 | **Error Recovery**   | Gracefully handles malformed input and continues parsing           |

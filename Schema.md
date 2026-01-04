@@ -1,13 +1,14 @@
 # Schema
 
-The `Schema` class provides unified configuration for both tokenization settings and syntax node definitions.
+The `Schema` class provides unified configuration for tokenization settings, keyword definitions, and syntax node definitions.
 
 ## Why Schema?
 
-Schema combines two concerns:
+Schema combines three concerns:
 
 1. **Tokenization settings** — Operators, comments, symbols, tag prefixes (same as [[Configuration|TokenizerOptions]])
-2. **Syntax definitions** — Patterns for matching higher-level constructs (function calls, etc.)
+2. **Keyword definitions** — Language keywords recognized during lexing (e.g., `if`, `while`, `int`)
+3. **Syntax definitions** — Patterns for matching higher-level constructs (function calls, etc.)
 
 This allows a single configuration object for parsing and pattern matching.
 
@@ -16,20 +17,22 @@ This allows a single configuration object for parsing and pattern matching.
 ```csharp
 using TinyTokenizer.Ast;
 
-// Create a schema with tokenization + syntax definitions
+// Create a schema with tokenization + keywords + syntax definitions
 var schema = Schema.Create()
     .WithOperators(CommonOperators.JavaScript)
     .WithCommentStyles(CommentStyle.CStyleSingleLine, CommentStyle.CStyleMultiLine)
+    .DefineKeywords(CommonKeywords.ControlFlow)  // if, else, while, for, return...
+    .DefineKeywords(CommonKeywords.CTypes)       // int, float, double, void...
     .Define(BuiltInDefinitions.FunctionName)
-    .Define(BuiltInDefinitions.PropertyAccess)
     .Define(BuiltInDefinitions.MethodCall)
     .Build();
 
-// Parse with schema
-var tree = SyntaxTree.Parse("obj.method(x)", schema);
+// Parse with schema — keywords are recognized during lexing
+var tree = SyntaxTree.Parse("int main() { return 0; }", schema);
 
-// Match syntax nodes using the attached schema
-var methods = tree.Match<MethodCallSyntax>().ToList();
+// Query keywords
+var keywords = tree.Select(Query.AnyKeyword);           // all keywords
+var types = tree.Select(Query.KeywordCategory("Types")); // just type keywords
 ```
 
 ## Schema.Default
@@ -43,6 +46,7 @@ var tree = SyntaxTree.Parse(source, Schema.Default);
 // - CommonOperators.Universal
 // - C-style single and multi-line comments
 // - Built-in definitions: FunctionName, ArrayAccess, PropertyAccess, MethodCall
+// - No keywords (add via .DefineKeywords() for your language)
 ```
 
 ## Building a Schema
@@ -59,6 +63,33 @@ var schema = Schema.Create()
     .WithTagPrefixes('#', '@')
     .WithSymbols(',', ';')
     .Build();
+```
+
+### Keyword Definitions
+
+Keywords are identifiers recognized during lexing with a unique `NodeKind`.
+
+```csharp
+var schema = Schema.Create()
+    // Use presets
+    .DefineKeywords(CommonKeywords.CTypes)       // int, float, double, void...
+    .DefineKeywords(CommonKeywords.ControlFlow)  // if, else, while, for, return...
+    
+    // Or define custom categories
+    .DefineKeywordCategory("SqlKeywords", "SELECT", "FROM", "WHERE")
+    .DefineKeywordCategory("SqlKeywords", caseSensitive: false, "SELECT", "FROM")  // Case-insensitive
+    .Build();
+
+// Query keywords
+var tree = SyntaxTree.Parse("int x = 0; if (x > 0) return x;", schema);
+var allKeywords = tree.Select(Query.AnyKeyword);
+var types = tree.Select(Query.KeywordCategory("Types"));
+
+// Check keyword info
+if (leaf.Kind.IsKeyword())
+{
+    var info = schema.GetKeywordInfo(leaf.Kind);  // { Category, Keyword, Kind }
+}
 ```
 
 ### Adding Syntax Definitions

@@ -57,6 +57,26 @@ Query.ParenBlock               // All ( ) blocks
 Query.AnyBlock                 // Any block type
 ```
 
+## Keyword Queries
+
+Match language keywords defined in the schema:
+
+```csharp
+// All keywords (requires schema with keyword definitions)
+Query.AnyKeyword               // All keyword tokens
+
+// Specific keyword text
+Query.Keyword("if")            // Matches "if" keyword
+Query.Keyword("return")        // Matches "return" keyword
+
+// Keywords in a category
+Query.KeywordCategory("Types")        // int, float, double, void...
+Query.KeywordCategory("ControlFlow")  // if, else, while, for, return...
+Query.KeywordCategory("Modifiers")    // public, private, static, const...
+```
+
+Keywords are defined via `Schema.Create().DefineKeywords()` — see [[Schema#Keyword Definitions]].
+
 ## Boundary Assertions
 
 Match document boundaries:
@@ -265,41 +285,44 @@ tree.CreateEditor()
 
 ## Quick Reference Table
 
-| Combinator             | Description         | Example                                          |
-| ---------------------- | ------------------- | ------------------------------------------------ |
-| `Query.Ident("x")`     | Specific identifier | `Query.Ident("main")`                            |
-| `Query.Symbol(".")`    | Specific symbol     | `Query.Symbol(".")`                              |
-| `Query.Operator("=>")` | Specific operator   | `Query.Operator("=>")`                           |
-| `Query.Numeric("42")`  | Specific number     | `Query.Numeric("3.14")`                          |
-| `Query.AnyIdent`       | Any identifier      | `Query.AnyIdent`                                 |
-| `Query.AnySymbol`      | Any symbol          | `Query.AnySymbol`                                |
-| `Query.AnyOperator`    | Any operator        | `Query.AnyOperator`                              |
-| `Query.AnyNumeric`     | Any number          | `Query.AnyNumeric`                               |
-| `Query.AnyString`      | Any string          | `Query.AnyString`                                |
-| `Query.ParenBlock`     | `( )` block         | `Query.ParenBlock`                               |
-| `Query.BraceBlock`     | `{ }` block         | `Query.BraceBlock`                               |
-| `Query.BracketBlock`   | `[ ]` block         | `Query.BracketBlock`                             |
-| `Query.Any`            | Any single node     | `Query.Any`                                      |
-| `Query.Sequence(...)`  | Match A then B      | `Query.Sequence(a, b)`                           |
-| `a \| b`               | Match A or B        | `Query.AnyIdent \| Query.AnyNumeric`             |
-| `.Optional()`          | Match 0 or 1        | `Query.AnyOperator.Optional()`                   |
-| `.ZeroOrMore()`        | Match 0+            | `Query.AnyIdent.ZeroOrMore()`                    |
-| `.OneOrMore()`         | Match 1+            | `Query.AnyIdent.OneOrMore()`                     |
-| `.Exactly(n)`          | Match exactly n     | `Query.AnyIdent.Exactly(3)`                      |
-| `.Repeat(min, max)`    | Match range         | `Query.AnyIdent.Repeat(2, 5)`                    |
-| `.Until(q)`            | Repeat until        | `Query.Any.Until(Query.Newline)`                 |
-| `.FollowedBy(q)`       | Positive lookahead  | `Query.AnyIdent.FollowedBy(Query.ParenBlock)`    |
-| `.NotFollowedBy(q)`    | Negative lookahead  | `Query.AnyIdent.NotFollowedBy(Query.ParenBlock)` |
-| `.Then(q)`             | Fluent sequence     | `Query.AnyIdent.Then(Query.ParenBlock)`          |
-| `Query.Exact(node)`    | Exact node          | `Query.Exact(myNode)`                            |
-| `.First()`             | First match         | `Query.AnyIdent.First()`                         |
-| `.Last()`              | Last match          | `Query.AnyIdent.Last()`                          |
-| `.Nth(n)`              | Nth match           | `Query.AnyIdent.Nth(2)`                          |
-| `.Where(pred)`         | Filter              | `Query.AnyIdent.Where(n => ...)`                 |
-| `.Before()`            | Position before     | `Query.Ident("x").Before()`                      |
-| `.After()`             | Position after      | `Query.Ident("x").After()`                       |
-| `.InnerStart()`        | Inside block start  | `Query.BraceBlock.InnerStart()`                  |
-| `.InnerEnd()`          | Inside block end    | `Query.BraceBlock.InnerEnd()`                    |
+| Combinator                   | Description           | Example                                          |
+| ---------------------------- | --------------------- | ------------------------------------------------ |
+| `Query.Ident("x")`           | Specific identifier   | `Query.Ident("main")`                            |
+| `Query.Symbol(".")`          | Specific symbol       | `Query.Symbol(".")`                              |
+| `Query.Operator("=>")`       | Specific operator     | `Query.Operator("=>")`                           |
+| `Query.Numeric("42")`        | Specific number       | `Query.Numeric("3.14")`                          |
+| `Query.Keyword("if")`        | Specific keyword      | `Query.Keyword("return")`                        |
+| `Query.AnyIdent`             | Any identifier        | `Query.AnyIdent`                                 |
+| `Query.AnySymbol`            | Any symbol            | `Query.AnySymbol`                                |
+| `Query.AnyOperator`          | Any operator          | `Query.AnyOperator`                              |
+| `Query.AnyNumeric`           | Any number            | `Query.AnyNumeric`                               |
+| `Query.AnyString`            | Any string            | `Query.AnyString`                                |
+| `Query.AnyKeyword`           | Any keyword           | `Query.AnyKeyword`                               |
+| `Query.KeywordCategory("X")` | Keywords in category  | `Query.KeywordCategory("Types")`                 |
+| `Query.ParenBlock`           | `( )` block           | `Query.ParenBlock`                               |
+| `Query.BraceBlock`           | `{ }` block           | `Query.BraceBlock`                               |
+| `Query.BracketBlock`         | `[ ]` block           | `Query.BracketBlock`                             |
+| `Query.Any`                  | Any single node       | `Query.Any`                                      |
+| `Query.Sequence(...)`        | Match A then B        | `Query.Sequence(a, b)`                           |
+| `a \| b`                     | Match A or B          | `Query.AnyIdent \| Query.AnyNumeric`             |
+| `.Optional()`                | Match 0 or 1          | `Query.AnyOperator.Optional()`                   |
+| `.ZeroOrMore()`              | Match 0+              | `Query.AnyIdent.ZeroOrMore()`                    |
+| `.OneOrMore()`               | Match 1+              | `Query.AnyIdent.OneOrMore()`                     |
+| `.Exactly(n)`                | Match exactly n       | `Query.AnyIdent.Exactly(3)`                      |
+| `.Repeat(min, max)`          | Match range           | `Query.AnyIdent.Repeat(2, 5)`                    |
+| `.Until(q)`                  | Repeat until          | `Query.Any.Until(Query.Newline)`                 |
+| `.FollowedBy(q)`             | Positive lookahead    | `Query.AnyIdent.FollowedBy(Query.ParenBlock)`    |
+| `.NotFollowedBy(q)`          | Negative lookahead    | `Query.AnyIdent.NotFollowedBy(Query.ParenBlock)` |
+| `.Then(q)`                   | Fluent sequence       | `Query.AnyIdent.Then(Query.ParenBlock)`          |
+| `Query.Exact(node)`          | Exact node            | `Query.Exact(myNode)`                            |
+| `.First()`                   | First match           | `Query.AnyIdent.First()`                         |
+| `.Last()`                    | Last match            | `Query.AnyIdent.Last()`                          |
+| `.Nth(n)`                    | Nth match             | `Query.AnyIdent.Nth(2)`                          |
+| `.Where(pred)`               | Filter                | `Query.AnyIdent.Where(n => ...)`                 |
+| `.Before()`                  | Position before       | `Query.Ident("x").Before()`                      |
+| `.After()`                   | Position after        | `Query.Ident("x").After()`                       |
+| `.InnerStart()`              | Inside block start    | `Query.BraceBlock.InnerStart()`                  |
+| `.InnerEnd()`                | Inside block end      | `Query.BraceBlock.InnerEnd()`                    |
 
 ## See Also
 

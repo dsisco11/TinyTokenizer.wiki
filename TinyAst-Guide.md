@@ -81,20 +81,23 @@ RedNode? grandparent = parent?.Parent;  // The root
 
 Every node has a `Kind` indicating its type:
 
-| Kind           | Node Type  | Description            |
-| -------------- | ---------- | ---------------------- |
-| `Ident`        | `RedLeaf`  | Identifiers            |
-| `Whitespace`   | `RedLeaf`  | Spaces, tabs, newlines |
-| `Symbol`       | `RedLeaf`  | Single characters      |
-| `Operator`     | `RedLeaf`  | Multi-char operators   |
-| `Numeric`      | `RedLeaf`  | Number literals        |
-| `String`       | `RedLeaf`  | Quoted strings         |
-| `TaggedIdent`  | `RedLeaf`  | Prefixed identifiers   |
-| `Comment`      | `RedLeaf`  | Comments               |
-| `Error`        | `RedLeaf`  | Parse errors           |
-| `BraceBlock`   | `RedBlock` | `{ }`                  |
-| `BracketBlock` | `RedBlock` | `[ ]`                  |
-| `ParenBlock`   | `RedBlock` | `( )`                  |
+| Kind           | Node Type  | Description                               |
+| -------------- | ---------- | ----------------------------------------- |
+| `Ident`        | `RedLeaf`  | Identifiers                               |
+| `Numeric`      | `RedLeaf`  | Number literals                           |
+| `String`       | `RedLeaf`  | Quoted strings                            |
+| `Operator`     | `RedLeaf`  | Multi-char operators (`=>`, `==`, etc.)   |
+| `Symbol`       | `RedLeaf`  | Single characters (`.`, `,`, `;`)         |
+| `TaggedIdent`  | `RedLeaf`  | Prefixed identifiers (`#define`, `@attr`) |
+| `Comment`      | `RedLeaf`  | Comments                                  |
+| `Error`        | `RedLeaf`  | Parse errors                              |
+| `BraceBlock`   | `RedBlock` | `{ }`                                     |
+| `BracketBlock` | `RedBlock` | `[ ]`                                     |
+| `ParenBlock`   | `RedBlock` | `( )`                                     |
+| 500-1999       | `RedLeaf`  | Schema-defined keywords                   |
+| 2000+          | varies     | Schema-defined syntax nodes               |
+
+Keywords receive unique `NodeKind` values when defined via `Schema.DefineKeywords()`. Use `kind.IsKeyword()` to check.
 
 ```csharp
 foreach (var node in tree.Root.Children)
@@ -106,6 +109,10 @@ foreach (var node in tree.Root.Children)
             break;
         case NodeKind.BraceBlock:
             Console.WriteLine($"Block with {((RedBlock)node).Children.Count} children");
+            break;
+        default:
+            if (node.Kind.IsKeyword())
+                Console.WriteLine($"Keyword: {((RedLeaf)node).Text}");
             break;
     }
 }
