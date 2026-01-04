@@ -10,39 +10,9 @@ dotnet add package TinyTokenizer
 
 Or add a reference to the `TinyTokenizer` project in your solution.
 
-## Basic Tokenization
+## Parsing with TinyAst
 
-The simplest way to tokenize text is with the `TokenizeToTokens()` extension method:
-
-```csharp
-using TinyTokenizer;
-
-var tokens = "func(a, b)".TokenizeToTokens();
-
-// tokens contains:
-// - IdentToken("func")
-// - BlockToken("(a, b)") with children:
-//   - IdentToken("a")
-//   - SymbolToken(",")
-//   - WhitespaceToken(" ")
-//   - IdentToken("b")
-```
-
-## With Options
-
-Configure tokenization behavior using `TokenizerOptions`:
-
-```csharp
-var options = TokenizerOptions.Default
-    .WithCommentStyles(CommentStyle.CStyleSingleLine, CommentStyle.CStyleMultiLine)
-    .WithOperators(CommonOperators.CFamily);
-
-var tokens = "x = 42; // comment".TokenizeToTokens(options);
-```
-
-## Using TinyAst (Recommended)
-
-For most use cases, parse into a syntax tree for powerful querying and editing:
+The primary API is `SyntaxTree.Parse()` which gives you a queryable, editable syntax tree:
 
 ```csharp
 using TinyTokenizer.Ast;
@@ -67,8 +37,6 @@ foreach (var ident in idents)
 Use the `Query` static class for CSS-like selectors:
 
 ```csharp
-using TinyTokenizer.Ast;
-
 var tree = SyntaxTree.Parse("foo(x) + bar(y)");
 
 // Find specific identifiers
@@ -99,9 +67,50 @@ tree.Undo();
 Console.WriteLine(tree.Root.ToFullString()); // "hello world"
 ```
 
+## With Schema (Pattern Matching)
+
+Use a `Schema` to enable syntax node matching:
+
+```csharp
+var tree = SyntaxTree.Parse("obj.method(x)", Schema.Default);
+
+// Match structural patterns
+var methodCalls = tree.Match<MethodCallSyntax>().ToList();  // [MethodCallSyntax { Object="obj", Method="method" }]
+```
+
+## Low-Level Tokenization
+
+For scenarios where you don't need a syntax tree, use direct tokenization:
+
+```csharp
+using TinyTokenizer;
+
+var tokens = "func(a, b)".TokenizeToTokens();
+
+// tokens contains:
+// - IdentToken("func")
+// - BlockToken("(a, b)") with children:
+//   - IdentToken("a")
+//   - SymbolToken(",")
+//   - WhitespaceToken(" ")
+//   - IdentToken("b")
+```
+
+### With Options
+
+Configure tokenization behavior using `TokenizerOptions`:
+
+```csharp
+var options = TokenizerOptions.Default
+    .WithCommentStyles(CommentStyle.CStyleSingleLine, CommentStyle.CStyleMultiLine)
+    .WithOperators(CommonOperators.CFamily);
+
+var tokens = "x = 42; // comment".TokenizeToTokens(options);
+```
+
 ## Next Steps
 
-- **[[Token Types]]** — Learn about all token types
-- **[[Configuration]]** — Configure operators, comments, symbols
 - **[[TinyAst Guide]]** — Deep dive into the syntax tree API
 - **[[Query API]]** — Master the query combinator system
+- **[[SyntaxEditor]]** — Learn batch editing and undo/redo
+- **[[Schema]]** — Configure parsing and syntax definitions

@@ -4,31 +4,22 @@
 - [[Getting Started]]
 - [[Architecture]]
 
-## Core Tokenization
-
-- [[Token Types]]
-- [[Configuration]]
-- [[Error Handling]]
-
 ## TinyAst
 
 - [[TinyAst Guide]]
 - [[Schema]]
+- [[Query API]]
+- [[SyntaxEditor]]
+- [[Syntax Nodes]]
+- [[TreeWalker]]
 - [[Trivia]]
 
-## Query System
+## Low-Level Tokenization
 
-- [[Query API]]
-
-## Editing & Traversal
-
-- [[SyntaxEditor]]
-- [[TreeWalker]]
-- [[Syntax Nodes]]
-
-## Advanced
-
+- [[Token Types]]
+- [[Configuration]]
 - [[Async Streaming]]
+- [[Error Handling]]
 
 ## Reference
 

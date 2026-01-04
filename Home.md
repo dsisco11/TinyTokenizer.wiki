@@ -1,24 +1,23 @@
 # TinyTokenizer
 
-A high-performance, zero-allocation tokenizer library for .NET 8+ with SIMD-optimized character matching and a powerful syntax tree API.
+A high-performance syntax tree library for .NET 8+ with fluent queries, pattern matching, and undo/redo editing — built on a zero-allocation tokenizer with SIMD optimization.
 
 ## Features
 
-| Feature               | Description                                                        |
-| --------------------- | ------------------------------------------------------------------ |
-| **High Performance**  | Zero-allocation parsing with SIMD-optimized `SearchValues<char>`   |
-| **TinyAst**           | Red-green syntax tree with fluent queries, editing, and undo/redo  |
-| **Schema System**     | Unified configuration for tokenization + syntax node definitions   |
-| **Syntax Nodes**      | Pattern-based AST matching (function calls, property access, etc.) |
-| **TreeWalker**        | DOM-style filtered tree traversal                                  |
-| **Async Streaming**   | Tokenize from `Stream` and `PipeReader` with `IAsyncEnumerable`    |
-| **Full Tokenization** | Blocks, strings, numbers, comments, operators, tagged identifiers  |
-| **Error Recovery**    | Gracefully handles malformed input and continues parsing           |
+| Feature              | Description                                                        |
+| -------------------- | ------------------------------------------------------------------ |
+| **TinyAst**          | Red-green syntax tree with fluent queries, editing, and undo/redo  |
+| **Query API**        | CSS-like selectors with combinators, lookahead, and repetition     |
+| **SyntaxEditor**     | Batch mutations with atomic commit and full undo/redo support      |
+| **Syntax Nodes**     | Pattern-based AST matching (function calls, property access, etc.) |
+| **Schema System**    | Unified configuration for tokenization + syntax node definitions   |
+| **TreeWalker**       | DOM-style filtered tree traversal                                  |
+| **High Performance** | Zero-allocation parsing with SIMD-optimized `SearchValues<char>`   |
+| **Error Recovery**   | Gracefully handles malformed input and continues parsing           |
 
 ## Quick Example
 
 ```csharp
-using TinyTokenizer;
 using TinyTokenizer.Ast;
 
 // Parse source into a syntax tree
@@ -44,35 +43,26 @@ tree.Redo();
 
 ## Documentation
 
-### Core Tokenization
-
-- **[[Token Types]]** — `SimpleToken` vs `Token`, all concrete types
-- **[[Configuration]]** — `TokenizerOptions`, operators, comments, symbols
-- **[[Error Handling]]** — `ErrorToken` and recovery patterns
-
 ### TinyAst
 
 - **[[TinyAst Guide]]** — `SyntaxTree`, red/green nodes, basic navigation
 - **[[Schema]]** — Unified tokenization + syntax definitions
+- **[[Query API]]** — CSS-like selector API with all combinators
+- **[[SyntaxEditor]]** — Batch mutations, undo/redo
+- **[[Syntax Nodes]]** — Pattern-based AST matching
+- **[[TreeWalker]]** — DOM-style filtered traversal
 - **[[Trivia]]** — Whitespace and comment preservation
 
-### Query System
+### Low-Level Tokenization
 
-- **[[Query API]]** — CSS-like selector API with all combinators
-
-### Editing & Traversal
-
-- **[[SyntaxEditor]]** — Batch mutations, undo/redo
-- **[[TreeWalker]]** — DOM-style filtered traversal
-- **[[Syntax Nodes]]** — Pattern-based AST matching
-
-### Advanced
-
+- **[[Token Types]]** — `SimpleToken` vs `Token`, all concrete types
+- **[[Configuration]]** — `TokenizerOptions`, operators, comments, symbols
 - **[[Async Streaming]]** — `Stream`, `PipeReader`, `IAsyncEnumerable`
-- **[[Architecture]]** — Two-level design, zero-allocation patterns
+- **[[Error Handling]]** — `ErrorToken` and recovery patterns
 
 ### Reference
 
+- **[[Architecture]]** — Two-level design, red-green trees, SIMD optimization
 - **[[API Reference]]** — Core types, enums, operators, comments
 
 ## Requirements
