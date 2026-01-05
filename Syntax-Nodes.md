@@ -50,9 +50,9 @@ public sealed class LambdaSyntax : SyntaxNode
         : base(context) { }
 
     // Access children by index (order matches pattern)
-    public RedBlock Parameters => GetTypedChild<RedBlock>(0);
-    public RedLeaf Arrow => GetTypedChild<RedLeaf>(1);
-    public RedBlock Body => GetTypedChild<RedBlock>(2);
+    public SyntaxBlock Parameters => GetTypedChild<SyntaxBlock>(0);
+    public SyntaxToken Arrow => GetTypedChild<SyntaxToken>(1);
+    public SyntaxBlock Body => GetTypedChild<SyntaxBlock>(2);
 
     // Convenience properties
     public string ArrowText => Arrow.Text;
@@ -103,11 +103,11 @@ public sealed class FunctionSyntax : SyntaxNode, INamedNode
     protected FunctionSyntax(CreationContext context) : base(context) { }
 
     // Expose the name for querying
-    public string Name => GetTypedChild<RedLeaf>(1).Text;
+    public string Name => GetTypedChild<SyntaxToken>(1).Text;
 
-    public RedLeaf Keyword => GetTypedChild<RedLeaf>(0);     // "function"
-    public RedBlock Parameters => GetTypedChild<RedBlock>(2); // (...)
-    public RedBlock Body => GetTypedChild<RedBlock>(3);       // {...}
+    public SyntaxToken Keyword => GetTypedChild<SyntaxToken>(0);     // "function"
+    public SyntaxBlock Parameters => GetTypedChild<SyntaxBlock>(2); // (...)
+    public SyntaxBlock Body => GetTypedChild<SyntaxBlock>(3);       // {...}
 }
 ```
 
@@ -136,15 +136,15 @@ public sealed class FunctionSyntax : SyntaxNode, INamedNode, IBlockContainerNode
 {
     protected FunctionSyntax(CreationContext context) : base(context) { }
 
-    public string Name => GetTypedChild<RedLeaf>(1).Text;
+    public string Name => GetTypedChild<SyntaxToken>(1).Text;
 
     // IBlockContainerNode - expose available block names
     public IReadOnlyList<string> BlockNames => ["body", "params"];
 
-    public RedBlock GetBlock(string? name = null) => name switch
+    public SyntaxBlock GetBlock(string? name = null) => name switch
     {
-        null or "body" => GetTypedChild<RedBlock>(3),   // Default: body
-        "params" => GetTypedChild<RedBlock>(2),
+        null or "body" => GetTypedChild<SyntaxBlock>(3),   // Default: body
+        "params" => GetTypedChild<SyntaxBlock>(2),
         _ => throw new ArgumentException($"Unknown block: {name}")
     };
 }
@@ -194,9 +194,9 @@ Use `GetTypedChild<T>(index)` based on pattern order:
 
 public sealed class PropertyAccessSyntax : SyntaxNode
 {
-    public RedLeaf Object => GetTypedChild<RedLeaf>(0);     // First ident
-    public RedLeaf Dot => GetTypedChild<RedLeaf>(1);        // The dot
-    public RedLeaf Property => GetTypedChild<RedLeaf>(2);   // Second ident
+    public SyntaxToken Object => GetTypedChild<SyntaxToken>(0);     // First ident
+    public SyntaxToken Dot => GetTypedChild<SyntaxToken>(1);        // The dot
+    public SyntaxToken Property => GetTypedChild<SyntaxToken>(2);   // Second ident
 }
 ```
 
@@ -208,13 +208,13 @@ public sealed class IfStatementSyntax : SyntaxNode, IBlockContainerNode
 {
     protected IfStatementSyntax(CreationContext context) : base(context) { }
 
-    public RedLeaf IfKeyword => GetTypedChild<RedLeaf>(0);
-    public RedBlock Condition => GetTypedChild<RedBlock>(1);
-    public RedBlock Body => GetTypedChild<RedBlock>(2);
+    public SyntaxToken IfKeyword => GetTypedChild<SyntaxToken>(0);
+    public SyntaxBlock Condition => GetTypedChild<SyntaxBlock>(1);
+    public SyntaxBlock Body => GetTypedChild<SyntaxBlock>(2);
 
     public IReadOnlyList<string> BlockNames => ["condition", "body"];
 
-    public RedBlock GetBlock(string? name = null) => name switch
+    public SyntaxBlock GetBlock(string? name = null) => name switch
     {
         null or "body" => Body,
         "condition" => Condition,

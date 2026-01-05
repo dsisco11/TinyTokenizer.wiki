@@ -24,26 +24,27 @@ var tree = SyntaxTree.Parse(source, schema);
 
 ## Tree Structure
 
-### RedNode Hierarchy
+### SyntaxNode Hierarchy
 
 The public API uses "red" nodes — navigable wrappers with parent references:
 
 ```
-RedNode (abstract base)
-├── RedBlock — Contains children ({ }, [ ], ( ))
-└── RedLeaf — Terminal tokens (identifiers, operators, etc.)
+SyntaxNode (abstract base)
+├── SyntaxBlock — Contains children ({ }, [ ], ( ))
+├── SyntaxToken — Terminal tokens (identifiers, operators, etc.)
+└── SyntaxList — Root token list
 ```
 
 ### Accessing the Root
 
 ```csharp
 var tree = SyntaxTree.Parse("foo(x)");
-RedNode root = tree.Root;
+SyntaxNode root = tree.Root;
 
-// Root is always a RedBlock
-if (root is RedBlock block)
+// Root is always a SyntaxList
+if (root is SyntaxList list)
 {
-    Console.WriteLine($"Root has {block.Children.Count} children");
+    Console.WriteLine($"Root has {list.Children.Count()} children");
 }
 ```
 
@@ -73,29 +74,29 @@ var tree = SyntaxTree.Parse("foo(bar)");
 var bar = tree.Leaves.First(l => l.Text == "bar");
 
 // Navigate up
-RedNode? parent = bar.Parent;      // The paren block
-RedNode? grandparent = parent?.Parent;  // The root
+SyntaxNode? parent = bar.Parent;      // The paren block
+SyntaxNode? grandparent = parent?.Parent;  // The root
 ```
 
 ## NodeKind
 
 Every node has a `Kind` indicating its type:
 
-| Kind           | Node Type  | Description                               |
-| -------------- | ---------- | ----------------------------------------- |
-| `Ident`        | `RedLeaf`  | Identifiers                               |
-| `Numeric`      | `RedLeaf`  | Number literals                           |
-| `String`       | `RedLeaf`  | Quoted strings                            |
-| `Operator`     | `RedLeaf`  | Multi-char operators (`=>`, `==`, etc.)   |
-| `Symbol`       | `RedLeaf`  | Single characters (`.`, `,`, `;`)         |
-| `TaggedIdent`  | `RedLeaf`  | Prefixed identifiers (`#define`, `@attr`) |
-| `Comment`      | `RedLeaf`  | Comments                                  |
-| `Error`        | `RedLeaf`  | Parse errors                              |
-| `BraceBlock`   | `RedBlock` | `{ }`                                     |
-| `BracketBlock` | `RedBlock` | `[ ]`                                     |
-| `ParenBlock`   | `RedBlock` | `( )`                                     |
-| 500-1999       | `RedLeaf`  | Schema-defined keywords                   |
-| 2000+          | varies     | Schema-defined syntax nodes               |
+| Kind           | Node Type     | Description                               |
+| -------------- | ------------- | ----------------------------------------- |
+| `Ident`        | `SyntaxToken` | Identifiers                               |
+| `Numeric`      | `SyntaxToken` | Number literals                           |
+| `String`       | `SyntaxToken` | Quoted strings                            |
+| `Operator`     | `SyntaxToken` | Multi-char operators (`=>`, `==`, etc.)   |
+| `Symbol`       | `SyntaxToken` | Single characters (`.`, `,`, `;`)         |
+| `TaggedIdent`  | `SyntaxToken` | Prefixed identifiers (`#define`, `@attr`) |
+| `Comment`      | `SyntaxToken` | Comments                                  |
+| `Error`        | `SyntaxToken` | Parse errors                              |
+| `BraceBlock`   | `SyntaxBlock` | `{ }`                                     |
+| `BracketBlock` | `SyntaxBlock` | `[ ]`                                     |
+| `ParenBlock`   | `SyntaxBlock` | `( )`                                     |
+| 500-1999       | `SyntaxToken` | Schema-defined keywords                   |
+| 2000+          | varies        | Schema-defined syntax nodes               |
 
 Keywords receive unique `NodeKind` values when defined via `Schema.DefineKeywords()`. Use `kind.IsKeyword()` to check.
 
@@ -105,14 +106,14 @@ foreach (var node in tree.Root.Children)
     switch (node.Kind)
     {
         case NodeKind.Ident:
-            Console.WriteLine($"Identifier: {((RedLeaf)node).Text}");
+            Console.WriteLine($"Identifier: {((SyntaxToken)node).Text}");
             break;
         case NodeKind.BraceBlock:
-            Console.WriteLine($"Block with {((RedBlock)node).Children.Count} children");
+            Console.WriteLine($"Block with {((SyntaxBlock)node).Children.Count()} children");
             break;
         default:
             if (node.Kind.IsKeyword())
-                Console.WriteLine($"Keyword: {((RedLeaf)node).Text}");
+                Console.WriteLine($"Keyword: {((SyntaxToken)node).Text}");
             break;
     }
 }

@@ -18,7 +18,7 @@ editor
     .Commit();
 ```
 
-## Working with RedNode References
+## Working with SyntaxNode References
 
 When you have specific nodes, use them directly (preferred for known nodes):
 
@@ -105,7 +105,7 @@ Transform each matched node:
 
 ```csharp
 tree.CreateEditor()
-    .Replace(Query.AnyIdent, n => ((RedLeaf)n).Text.ToUpper())
+    .Replace(Query.AnyIdent, n => ((SyntaxToken)n).Text.ToUpper())
     .Commit();
 
 // Before: "hello world"
@@ -156,7 +156,7 @@ tree.CreateEditor()
 
 | Method                        | Transformer Input   | Trivia Handling   |
 | ----------------------------- | ------------------- | ----------------- |
-| `Replace(query, node => ...)` | Full `RedNode`      | You handle trivia |
+| `Replace(query, node => ...)` | Full `SyntaxNode`   | You handle trivia |
 | `Edit(query, content => ...)` | Content string only | Auto-preserved    |
 
 ```csharp
@@ -167,7 +167,7 @@ tree.CreateEditor()
 
 // Replace: transformer receives full node with trivia
 tree.CreateEditor()
-    .Replace(Query.Ident("hello"), node => $"[{((RedLeaf)node).Text}]")
+    .Replace(Query.Ident("hello"), node => $"[{((SyntaxToken)node).Text}]")
     .Commit();
 ```
 

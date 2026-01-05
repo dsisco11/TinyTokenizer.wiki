@@ -75,7 +75,7 @@ var idents = walker.DescendantsAndSelf().ToList();
 // Only identifiers longer than 3 characters
 var walker = new TreeWalker(tree.Root, NodeFilter.Leaves, node =>
 {
-    if (node is RedLeaf leaf && leaf.Kind == NodeKind.Ident && leaf.Width > 3)
+    if (node is SyntaxToken leaf && leaf.Kind == NodeKind.Ident && leaf.Width > 3)
         return FilterResult.Accept;
     return FilterResult.Skip;
 });
@@ -157,19 +157,19 @@ Navigate manually using cursor methods:
 var walker = new TreeWalker(tree.Root);
 
 // Move to first child
-RedNode? first = walker.FirstChild();
+SyntaxNode? first = walker.FirstChild();
 
 // Move to next sibling
-RedNode? next = walker.NextSibling();
+SyntaxNode? next = walker.NextSibling();
 
 // Move to parent
-RedNode? parent = walker.ParentNode();
+SyntaxNode? parent = walker.ParentNode();
 
 // Move to last child
-RedNode? last = walker.LastChild();
+SyntaxNode? last = walker.LastChild();
 
 // Move to previous sibling
-RedNode? prev = walker.PreviousSibling();
+SyntaxNode? prev = walker.PreviousSibling();
 ```
 
 ### Cursor Example
@@ -186,7 +186,7 @@ while (current != null && current.Kind != NodeKind.Ident)
 
 if (current != null)
 {
-    Console.WriteLine($"First ident: {((RedLeaf)current).Text}");
+    Console.WriteLine($"First ident: {((SyntaxToken)current).Text}");
 }
 ```
 
@@ -198,7 +198,7 @@ Sequential traversal through the entire tree:
 var walker = new TreeWalker(tree.Root);
 
 // Forward traversal
-RedNode? node = walker.CurrentNode;
+SyntaxNode? node = walker.CurrentNode;
 while (node != null)
 {
     Console.WriteLine(node.Kind);
@@ -222,7 +222,7 @@ Access and set the walker's current position:
 var walker = new TreeWalker(tree.Root);
 
 // Get current position
-RedNode current = walker.CurrentNode;
+SyntaxNode current = walker.CurrentNode;
 
 // Set current position (must be within original root's subtree)
 walker.CurrentNode = someOtherNode;
@@ -236,10 +236,10 @@ walker.CurrentNode = someOtherNode;
 var tree = SyntaxTree.Parse("foo(x) + bar(y)");
 var walker = new TreeWalker(tree.Root, NodeFilter.Leaves, node =>
 {
-    if (node is RedLeaf leaf && leaf.Kind == NodeKind.Ident)
+    if (node is SyntaxToken leaf && leaf.Kind == NodeKind.Ident)
     {
         // Check if followed by paren block
-        var next = leaf.NextSibling;
+        var next = leaf.NextSibling();
         if (next?.Kind == NodeKind.ParenBlock)
             return FilterResult.Accept;
     }
@@ -248,7 +248,7 @@ var walker = new TreeWalker(tree.Root, NodeFilter.Leaves, node =>
 
 foreach (var funcName in walker.DescendantsAndSelf())  // [Ident("foo"), Ident("bar")]
 {
-    Console.WriteLine($"Function: {((RedLeaf)funcName).Text}");
+    Console.WriteLine($"Function: {((SyntaxToken)funcName).Text}");
 }
 // Output:
 // Function: foo
@@ -261,7 +261,7 @@ foreach (var funcName in walker.DescendantsAndSelf())  // [Ident("foo"), Ident("
 var tree = SyntaxTree.Parse("if { outer { inner } }");
 var walker = new TreeWalker(tree.Root, NodeFilter.Blocks);
 var blocks = walker.DescendantsAndSelf()  // [Block("{ outer { inner } }"), Block("{ inner }")]
-    .Cast<RedBlock>()
+    .Cast<SyntaxBlock>()
     .Where(b => b.Kind == NodeKind.BraceBlock)
     .ToList();
 

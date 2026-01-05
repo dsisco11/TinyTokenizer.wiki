@@ -46,7 +46,7 @@ var tree = SyntaxTree.Parse("}hello{");
 // Query for error nodes
 var errors = tree.Root.Children
     .Where(n => n.Kind == NodeKind.Error)
-    .Cast<RedLeaf>();
+    .Cast<SyntaxToken>();
 
 foreach (var error in errors)
 {

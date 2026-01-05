@@ -134,8 +134,8 @@ TinyAst uses the **red-green tree** pattern (similar to Roslyn):
 
 ```csharp
 // Red nodes are what you work with
-RedNode root = tree.Root;
-RedNode parent = node.Parent;
+SyntaxNode root = tree.Root;
+SyntaxNode parent = node.Parent;
 int position = node.Position;
 
 // Green nodes are implementation details

@@ -13,7 +13,7 @@ Trivia is non-semantic content surrounding tokens:
 //        leading trivia (spaces)
 ```
 
-Each `RedLeaf` node can have:
+Each `SyntaxToken` node can have:
 
 - **Leading trivia** — Whitespace/comments before the token
 - **Trailing trivia** — Whitespace/comments after the token (same line)

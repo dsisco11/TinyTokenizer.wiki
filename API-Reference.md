@@ -35,14 +35,14 @@ Quick reference for core types, enums, and configuration options.
 | Type           | Description                           |
 | -------------- | ------------------------------------- |
 | `SyntaxTree`   | Main entry point — parse, query, edit |
-| `RedNode`      | Abstract navigable node               |
-| `RedLeaf`      | Terminal token node                   |
-| `RedBlock`     | Block node with children              |
+| `SyntaxNode`   | Abstract navigable node               |
+| `SyntaxToken`  | Terminal token node                   |
+| `SyntaxBlock`  | Block node with children              |
+| `SyntaxList`   | Root token list                       |
 | `SyntaxEditor` | Batch mutations                       |
 | `TreeWalker`   | DOM-style traversal                   |
 | `Schema`       | Unified configuration                 |
 | `Query`        | Static factory for node queries       |
-| `SyntaxNode`   | Base for pattern-matched nodes        |
 | `Trivia`       | Whitespace/comment info               |
 
 ## TokenType Enum
@@ -67,12 +67,12 @@ public enum TokenType
 
 Node classification with range-based categories:
 
-| Range       | Category   | Examples                                 |
-| ----------- | ---------- | ---------------------------------------- |
-| 0-99        | Leaf       | `Ident`, `Numeric`, `String`, `Operator` |
-| 100-499     | Container  | `BraceBlock`, `ParenBlock`, `TokenList`  |
-| 500-1999    | Keyword    | Schema-defined (`if`, `while`, `int`)    |
-| 2000-65535  | Semantic   | Schema-defined syntax patterns           |
+| Range       | Category   | Examples                                  |
+| ----------- | ---------- | ----------------------------------------- |
+| 0-99        | Token      | `Ident`, `Numeric`, `String`, `Operator`  |
+| 100-499     | Container  | `BraceBlock`, `ParenBlock`, `TokenList`   |
+| 500-1999    | Keyword    | Schema-defined (`if`, `while`, `int`)     |
+| 2000-65535  | Semantic   | Schema-defined syntax patterns            |
 
 Use `kind.IsLeaf()`, `kind.IsContainer()`, `kind.IsKeyword()`, `kind.IsSemantic()` to check ranges.
 
@@ -243,12 +243,12 @@ var tree = SyntaxTree.Parse(source);
 var tree = SyntaxTree.Parse(source, schema);
 
 // Properties
-RedBlock root = tree.Root;
-IEnumerable<RedLeaf> leaves = tree.Leaves;
+SyntaxNode root = tree.Root;
+IEnumerable<SyntaxToken> leaves = tree.Leaves;
 bool hasSchema = tree.HasSchema;
 
 // Querying
-IEnumerable<RedNode> nodes = tree.Select(query);
+IEnumerable<SyntaxNode> nodes = tree.Select(query);
 IEnumerable<T> matches = tree.Match<T>();  // Requires schema
 
 // Editing

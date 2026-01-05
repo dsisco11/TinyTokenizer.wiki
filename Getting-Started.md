@@ -22,7 +22,7 @@ var tree = SyntaxTree.Parse("function foo() { return 1; }");
 
 // Access root and children
 var root = tree.Root;
-Console.WriteLine($"Root has {root.Children.Count} children");
+Console.WriteLine($"Root has {root.Children.Count()} children");
 
 // Find all identifiers
 var idents = tree.Leaves.Where(l => l.Kind == NodeKind.Ident);
