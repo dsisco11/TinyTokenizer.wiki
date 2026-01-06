@@ -240,19 +240,30 @@ tree.CreateEditor()
 // Result: "qux bar baz"
 ```
 
-## Insertion Positions
+## Block Boundary Queries
 
-Queries resolve to insertion points with position modifiers:
+Block queries can select their boundaries for insertion:
 
 ```csharp
-// Relative to matched node
-Query.Ident("foo").First().Before()    // Insert before
-Query.Ident("foo").First().After()     // Insert after
+// Get block boundary positions
+Query.BraceBlock.First().Start()   // Opening delimiter {
+Query.BraceBlock.First().End()     // Closing delimiter }
 
-// Inside blocks
-Query.BraceBlock.First().InnerStart()  // After opening {
-Query.BraceBlock.First().InnerEnd()    // Before closing }
+// Use with InsertBefore/InsertAfter
+tree.CreateEditor()
+    .InsertAfter(Query.BraceBlock.First().Start(), "// first line")   // After {
+    .InsertBefore(Query.BraceBlock.First().End(), "// last line")     // Before }
+    .Commit();
 ```
+
+### Boundary positions explained
+
+| Position     | Code                            | Result     |
+| ------------ | ------------------------------- | ---------- |
+| Inside start | `InsertAfter(block.Start(), x)` | `{ x ...}` |
+| Inside end   | `InsertBefore(block.End(), x)`  | `{... x }` |
+| Before block | `InsertBefore(block, x)`        | `x { }`    |
+| After block  | `InsertAfter(block, x)`         | `{ } x`    |
 
 ## Named Node Queries
 
@@ -262,9 +273,9 @@ For syntax nodes implementing `INamedNode`:
 // Find functions by name
 Query.Syntax<FunctionSyntax>().Named("main")
 
-// Use with positions
+// Use with InsertBefore/InsertAfter
 tree.CreateEditor()
-    .Insert(Query.Syntax<FunctionSyntax>().Named("foo").Before(), "// doc\n")
+    .InsertBefore(Query.Syntax<FunctionSyntax>().Named("foo"), "// doc\n")
     .Commit();
 ```
 
@@ -273,13 +284,18 @@ tree.CreateEditor()
 For syntax nodes implementing `IBlockContainerNode`:
 
 ```csharp
-// Insert into named blocks
+// Insert into named blocks using convenience methods
 var funcQuery = Query.Syntax<FunctionSyntax>().Named("main");
 
 tree.CreateEditor()
-    .Insert(funcQuery.InnerStart("body"), "\n    console.log('enter');")
-    .Insert(funcQuery.InnerEnd("body"), "\n    console.log('exit');")
-    .Insert(funcQuery.InnerStart("params"), "int x")
+    .InsertAfter(funcQuery.InnerStart("body"), "\n    console.log('enter');")
+    .InsertBefore(funcQuery.InnerEnd("body"), "\n    console.log('exit');")
+    .Commit();
+
+// Or use the explicit Block().Start()/End() form
+tree.CreateEditor()
+    .InsertAfter(funcQuery.Block("body").Start(), "\n    console.log('enter');")
+    .InsertBefore(funcQuery.Block("body").End(), "\n    console.log('exit');")
     .Commit();
 ```
 
@@ -319,10 +335,10 @@ tree.CreateEditor()
 | `.Last()`                    | Last match            | `Query.AnyIdent.Last()`                          |
 | `.Nth(n)`                    | Nth match             | `Query.AnyIdent.Nth(2)`                          |
 | `.Where(pred)`               | Filter                | `Query.AnyIdent.Where(n => ...)`                 |
-| `.Before()`                  | Position before       | `Query.Ident("x").Before()`                      |
-| `.After()`                   | Position after        | `Query.Ident("x").After()`                       |
-| `.InnerStart()`              | Inside block start    | `Query.BraceBlock.InnerStart()`                  |
-| `.InnerEnd()`                | Inside block end      | `Query.BraceBlock.InnerEnd()`                    |
+| `.Start()`                   | Block opener boundary | `Query.BraceBlock.Start()`                       |
+| `.End()`                     | Block closer boundary | `Query.BraceBlock.End()`                         |
+| `.InnerStart(name)`          | Named block start     | `funcQuery.InnerStart("body")`                   |
+| `.InnerEnd(name)`            | Named block end       | `funcQuery.InnerEnd("body")`                     |
 
 ## See Also
 

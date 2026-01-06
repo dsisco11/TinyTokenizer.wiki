@@ -45,8 +45,8 @@ var tree = SyntaxTree.Parse("a + b");
 tree.CreateEditor()
     .Replace(Query.Ident("a"), "x")    // Replace by query
     .Replace(Query.Ident("b"), "y")
-    .Insert(Query.AnyOperator.First().Before(), "(")
-    .Insert(Query.AnyOperator.First().After(), ")")
+    .InsertBefore(Query.AnyOperator.First(), "(")
+    .InsertAfter(Query.AnyOperator.First(), ")")
     .Commit();
 // Result: "(x + y)"
 ```
@@ -64,30 +64,39 @@ tree.CreateEditor()
     .Commit();
 ```
 
-### Insert with Position Modifiers
+### Insert with Queries
 
-Use [[Query API]] position modifiers:
+Use [[Query API]] queries:
 
 ```csharp
 tree.CreateEditor()
-    .Insert(Query.Ident("foo").First().Before(), "// comment\n")
-    .Insert(Query.Ident("foo").First().After(), "();")
+    .InsertBefore(Query.Ident("foo").First(), "// comment\n")
+    .InsertAfter(Query.Ident("foo").First(), "();")
     .Commit();
 ```
 
 ### Insert Inside Blocks
 
-Insert at block boundaries:
+Use `.Start()` and `.End()` on block queries to insert at block boundaries:
 
 ```csharp
 tree.CreateEditor()
-    .Insert(Query.BraceBlock.First().InnerStart(), "// entry\n")
-    .Insert(Query.BraceBlock.First().InnerEnd(), "// exit\n")
+    .InsertAfter(Query.BraceBlock.First().Start(), "// entry\n")
+    .InsertBefore(Query.BraceBlock.First().End(), "// exit\n")
     .Commit();
 
 // Before: "function { body }"
 // After:  "function { // entry\nbody// exit\n }"
 ```
+
+| Position   | Method                            | Description                          |
+| ---------- | --------------------------------- | ------------------------------------ |
+| After `{`  | `InsertAfter(block.Start(), ...)` | Insert at beginning of block content |
+| Before `}` | `InsertBefore(block.End(), ...)`  | Insert at end of block content       |
+| Before `{` | `InsertBefore(block, ...)`        | Insert before the entire block       |
+| After `}`  | `InsertAfter(block, ...)`         | Insert after the entire block        |
+
+````
 
 ## Replace Operations
 
@@ -97,7 +106,7 @@ tree.CreateEditor()
 tree.CreateEditor()
     .Replace(Query.Ident("old"), "new")
     .Commit();
-```
+````
 
 ### Replace with Transformation
 
@@ -282,8 +291,8 @@ tree.CreateEditor()
 
 ```csharp
 tree.CreateEditor()
-    .Insert(Query.BraceBlock.First().InnerStart(), "\n    console.log('enter');")
-    .Insert(Query.BraceBlock.First().InnerEnd(), "\n    console.log('exit');")
+    .InsertAfter(Query.BraceBlock.First().Start(), "\n    console.log('enter');")
+    .InsertBefore(Query.BraceBlock.First().End(), "\n    console.log('exit');")
     .Commit();
 ```
 

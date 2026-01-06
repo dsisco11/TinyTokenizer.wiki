@@ -160,7 +160,7 @@ Use [[SyntaxEditor]] for batched mutations:
 ```csharp
 tree.CreateEditor()
     .Replace(Query.Ident("foo"), "bar")
-    .Insert(Query.BraceBlock.First().InnerStart(), "// entry\n")
+    .InsertAfter(Query.BraceBlock.First().Start(), "// entry\n")
     .Commit();
 ```
 

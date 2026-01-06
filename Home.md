@@ -30,7 +30,7 @@ var idents = tree.Select(Query.AnyIdent);  // [Ident("function"), Ident("foo"), 
 // Fluent mutations with undo support
 tree.CreateEditor()
     .Replace(Query.Ident("foo"), "bar")  // Matches: Ident("foo")
-    .Insert(Query.BraceBlock.First().InnerStart(), "console.log('enter');")
+    .InsertAfter(Query.BraceBlock.First().Start(), "console.log('enter');")
     .Commit();
 
 // Undo/redo

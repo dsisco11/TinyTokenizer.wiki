@@ -123,7 +123,7 @@ var mainFunc = tree.Select(
 
 // Use with editor
 tree.CreateEditor()
-    .Insert(Query.Syntax<FunctionSyntax>().Named("foo").Before(), "// doc\n")
+    .InsertBefore(Query.Syntax<FunctionSyntax>().Named("foo"), "// doc\n")
     .Commit();
 ```
 
@@ -156,9 +156,9 @@ public sealed class FunctionSyntax : SyntaxNode, INamedNode, IBlockContainerNode
 var mainQuery = Query.Syntax<FunctionSyntax>().Named("main");
 
 tree.CreateEditor()
-    .Insert(mainQuery.InnerStart("body"), "\n    console.log('enter');")
-    .Insert(mainQuery.InnerEnd("body"), "\n    console.log('exit');")
-    .Insert(mainQuery.InnerStart("params"), "int x")
+    .InsertAfter(mainQuery.InnerStart("body"), "\n    console.log('enter');")
+    .InsertBefore(mainQuery.InnerEnd("body"), "\n    console.log('exit');")
+    .InsertAfter(mainQuery.InnerStart("params"), "int x")
     .Commit();
 ```
 
@@ -241,7 +241,7 @@ var tree = SyntaxTree.Parse("if (x) { doSomething(); }", schema);
 var ifs = tree.Match<IfStatementSyntax>();
 
 tree.CreateEditor()
-    .Insert(Query.Syntax<IfStatementSyntax>().First().InnerStart("body"),
+    .InsertAfter(Query.Syntax<IfStatementSyntax>().First().InnerStart("body"),
             "\n    console.log('condition was true');")
     .Commit();
 ```

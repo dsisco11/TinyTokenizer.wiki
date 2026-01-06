@@ -285,19 +285,16 @@ query.FollowedBy(other)
 query.Then(other)
 Query.Sequence(a, b, c)
 
-// Positions
-query.Before()
-query.After()
-query.InnerStart()
-query.InnerEnd()
+// Block boundaries
+block.Start()      // Opening delimiter
+block.End()        // Closing delimiter
 ```
 
 ## SyntaxEditor Methods
 
 ```csharp
-editor.Insert(position, text)
-editor.InsertBefore(node, text)
-editor.InsertAfter(node, text)
+editor.InsertBefore(target, text)
+editor.InsertAfter(target, text)
 editor.Replace(target, text)
 editor.Replace(target, transformer)
 editor.Edit(target, contentTransformer)
