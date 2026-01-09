@@ -63,11 +63,11 @@ public sealed class LambdaSyntax : SyntaxNode
 
 ```csharp
 var lambdaDef = Syntax.Define<LambdaSyntax>("Lambda")
-    .Match(Query.Sequence(
+    .Match(
         Query.ParenBlock,           // Parameters (index 0)
         Query.Operator("=>"),       // Arrow (index 1)
         Query.BraceBlock            // Body (index 2)
-    ))
+    )
     .WithPriority(15)  // Optional: higher = matched first
     .Build();
 ```
@@ -169,17 +169,17 @@ When multiple patterns could match, higher priority wins:
 ```csharp
 // MethodCall should match before FunctionCall
 var methodDef = Syntax.Define<MethodCallSyntax>("MethodCall")
-    .Match(Query.Sequence(
+    .Match(
         Query.AnyIdent,
         Query.Symbol("."),
         Query.AnyIdent,
         Query.ParenBlock
-    ))
+    )
     .WithPriority(20)  // Higher priority
     .Build();
 
 var funcDef = Syntax.Define<FunctionCallSyntax>("FunctionCall")
-    .Match(Query.Sequence(Query.AnyIdent, Query.ParenBlock))
+    .Match(Query.AnyIdent, Query.ParenBlock)
     .WithPriority(10)  // Lower priority
     .Build();
 ```
@@ -189,7 +189,7 @@ var funcDef = Syntax.Define<FunctionCallSyntax>("FunctionCall")
 Use `GetTypedChild<T>(index)` based on pattern order:
 
 ```csharp
-// Pattern: Query.Sequence(Query.AnyIdent, Query.Symbol("."), Query.AnyIdent)
+// Pattern: .Match(Query.AnyIdent, Query.Symbol("."), Query.AnyIdent)
 //          Index:         0              1                   2
 
 public sealed class PropertyAccessSyntax : SyntaxNode
@@ -224,11 +224,11 @@ public sealed class IfStatementSyntax : SyntaxNode, IBlockContainerNode
 
 // 2. Definition
 var ifDef = Syntax.Define<IfStatementSyntax>("IfStatement")
-    .Match(Query.Sequence(
+    .Match(
         Query.Ident("if"),
         Query.ParenBlock,
         Query.BraceBlock
-    ))
+    )
     .Build();
 
 // 3. Schema
