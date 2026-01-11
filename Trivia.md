@@ -16,7 +16,7 @@ Trivia is non-semantic content surrounding tokens:
 Each `SyntaxToken` node can have:
 
 - **Leading trivia** — Whitespace/comments before the token
-- **Trailing trivia** — Whitespace/comments after the token (same line)
+- **Trailing trivia** — Whitespace/comments after the token (may include a line ending)
 
 ## Accessing Trivia
 
@@ -67,7 +67,7 @@ public readonly struct Trivia
 Trivia is assigned to the "closest" token:
 
 1. **Leading trivia** — Whitespace/comments at line start, before a token
-2. **Trailing trivia** — Whitespace/comments after a token, on the same line
+2. **Trailing trivia** — Whitespace/comments after a token. If the line ends, the newline belongs to the trailing trivia of the last token on that line.
 
 ```csharp
 // Input:
@@ -81,6 +81,15 @@ Trivia is assigned to the "closest" token:
 // Token "bar":
 //   Leading: "   " (indent on new line)
 //   Trailing: (none)
+
+## Newlines and `Query.Newline`
+
+Newlines are represented as trivia (`TriviaKind.Newline`). `Query.Newline` matches a node when either:
+
+- The node owns leading newline trivia, OR
+- The previous sibling owns trailing newline trivia.
+
+This is token-centric boundary ownership: container nodes don't "own" newline boundaries; the boundary lives on the nearest token's trivia.
 ```
 
 ## Trivia-Preserving Edits

@@ -86,6 +86,28 @@ Query.BOF                      // Beginning of file (first token at root)
 Query.EOF                      // End of file (last token at root)
 ```
 
+## Newline Assertions
+
+Line-based matching is done via trivia, not via dedicated newline tokens.
+
+```csharp
+Query.Newline                   // Node occurs after a newline
+Query.NotNewline                // Exact negation of Query.Newline
+```
+
+Semantics:
+
+- A node matches `Query.Newline` when either:
+    - The node owns leading newline trivia, OR
+    - The previous sibling owns trailing newline trivia.
+
+This is useful with repetition:
+
+```csharp
+// Consume tokens on the current line (terminator is not consumed)
+Query.Any.Until(Query.Newline)
+```
+
 ## Filters
 
 Refine queries with predicates:

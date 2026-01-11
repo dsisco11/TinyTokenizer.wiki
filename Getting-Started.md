@@ -5,7 +5,7 @@
 Install TinyTokenizer via NuGet:
 
 ```bash
-dotnet add package TinyTokenizer
+dotnet add package TinyAst
 ```
 
 Or add a reference to the `TinyTokenizer` project in your solution.
